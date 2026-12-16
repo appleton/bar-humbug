@@ -4,6 +4,8 @@
 <key>CFBundleName</key><string>Bar Humbug</string>
 <key>CFBundleExecutable</key><string>BarHumbug</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleDisplayName</key><string>Bar Humbug</string>
+<key>CFBundleShortVersionString</key><string>0.1.1</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>NSAppDataUsageDescription</key><string>Update the Visual Support menu item in Control Center preferences.</string>
 </dict></plist>
