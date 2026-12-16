@@ -1,4 +1,4 @@
-![Bar! Humbug! Scrooge glares at the Live Activity in the macOS menu bar.](banner.png)
+![Bar! Humbug! hides and restores the Live Activity in the macOS menu bar.](banner.gif)
 
 Removes that annoying live activity icon from your Mac running Golden Gate 27.3.
 
