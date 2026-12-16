@@ -16,10 +16,20 @@ static NSArray *decode(NSData *d) {
 static int run(void) {
     NSString *path = [target stringByAppendingString:@".plist"];
     NSString *dir = [path stringByDeletingLastPathComponent];
+    NSAlert *intro = [NSAlert new];
+    intro.messageText = @"Hide the menu bar warnings?";
+    intro.informativeText =
+        @"Bar Humbug hides the System & App Protection Override Live Activity and white icon. "
+        @"Apps keep their permissions, but you won’t see these warnings when they use them.\n\n"
+        @"Click Continue to open a folder picker. Select Control Center’s Preferences folder "
+        @"so Bar Humbug can update the menu bar settings. Nothing changes until you click Hide Both.";
+    [intro addButtonWithTitle:@"Continue"];
+    [intro addButtonWithTitle:@"Cancel"];
+    if ([intro runModal] != NSAlertFirstButtonReturn)
+        return 1;
+
     NSOpenPanel *panel = [NSOpenPanel openPanel];
-    panel.message =
-        @"Select Control Center’s Preferences folder to hide the System & App Protection Override "
-        @"Live Activity and white warning icon. App permissions stay unchanged.";
+    panel.message = @"Select Control Center’s Preferences folder, then click Hide Both.";
     panel.prompt = @"Hide Both";
     panel.canChooseDirectories = YES;
     panel.canChooseFiles = NO;

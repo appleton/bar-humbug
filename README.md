@@ -8,7 +8,7 @@ Hide the System & App Protection Override Live Activity and its fallback white m
 
 Unzip the download and double-click `Bar Humbug.app`. If macOS asks for confirmation, click **Open**.
 
-In the folder picker, select the following folder and click **Hide Both**. Use ⌘⇧G to paste the path if needed.
+Click **Continue** to open the folder picker. Check that the folder below is selected, then click **Hide Both**. If needed, press ⌘⇧G, paste the path and press Return.
 
 ```
 ~/Library/Group Containers/group.com.apple.controlcenter/Library/Preferences/
