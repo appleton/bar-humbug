@@ -1,4 +1,4 @@
-<img src="icon.png" alt="Bar Humbug app icon" width="90" height="90">
+![Bar! Humbug! Scrooge glares at the Live Activity in the macOS menu bar.](banner.png)
 
 # Bar Humbug
 
