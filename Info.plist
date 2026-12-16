@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>local.MenuPreference.Utility</string>
-<key>CFBundleName</key><string>Menu Preference</string>
-<key>CFBundleExecutable</key><string>MenuPreference</string>
+<key>CFBundleIdentifier</key><string>local.BarHumbug.Utility</string>
+<key>CFBundleName</key><string>Bar Humbug</string>
+<key>CFBundleExecutable</key><string>BarHumbug</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>NSAppDataUsageDescription</key><string>Update the Visual Support menu item in Control Center preferences.</string>

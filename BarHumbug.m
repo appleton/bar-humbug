@@ -72,7 +72,7 @@ static int run(void) {
     if (![decode(encoded) isEqual:updated])
         return 4;
     NSString *base = [NSHomeDirectory()
-        stringByAppendingPathComponent:@"Library/Application Support/Menu Preference"];
+        stringByAppendingPathComponent:@"Library/Application Support/Bar Humbug"];
     if (![NSFileManager.defaultManager createDirectoryAtPath:base
                                  withIntermediateDirectories:YES
                                                   attributes:@{

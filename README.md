@@ -1,4 +1,4 @@
-# Menu Preference
+# Bar Humbug
 
 Hide the System & App Protection Override Live Activity and its fallback white menu bar icon on macOS 27.3. This removes the visual warning when apps use that access. App permissions stay unchanged.
 
@@ -16,6 +16,6 @@ The app exits after saving. It needs no Full Disk Access or background service.
 
 ## What changes
 
-The app sets `isAllowed` to false for `AXVisualSupportAgent` in Control Center’s `trackedApplications`, then turns off its status item and Live Activity. It backs up only the original menu list in `~/Library/Application Support/Menu Preference/`.
+The app sets `isAllowed` to false for `AXVisualSupportAgent` in Control Center’s `trackedApplications`, then turns off its status item and Live Activity. It backs up only the original menu list in `~/Library/Application Support/Bar Humbug/`.
 
 These preferences are undocumented and may change with macOS updates.

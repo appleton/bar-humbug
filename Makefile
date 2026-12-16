@@ -1,7 +1,7 @@
-app = MenuPreference.app
-bin = $(app)/Contents/MacOS/MenuPreference
+app = BarHumbug.app
+bin = $(app)/Contents/MacOS/BarHumbug
 
-$(bin): MenuPreference.m Info.plist Makefile
+$(bin): BarHumbug.m Info.plist Makefile
 	mkdir -p $(app)/Contents/MacOS
 	cp Info.plist $(app)/Contents/
 	clang -fobjc-arc -framework Cocoa -Wall -o $@ $<
