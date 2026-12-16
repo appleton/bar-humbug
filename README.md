@@ -1,3 +1,5 @@
+<img src="icon.png" alt="Bar Humbug app icon" width="90" height="90">
+
 # Bar Humbug
 
 **[Download Bar Humbug for Apple silicon](https://github.com/appleton/bar-humbug/releases/download/v1.0/Bar-Humbug-1.0-arm64-notarized.zip)** · macOS 27.3 · Signed with Developer ID and notarized by Apple
