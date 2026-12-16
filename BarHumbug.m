@@ -45,38 +45,8 @@ static NSArray *decode(NSData *d) {
     id a = [NSPropertyListSerialization propertyListWithData:d options:0 format:nil error:NULL];
     return [a isKindOfClass:NSArray.class] && [a count] % 2 == 0 ? a : nil;
 }
-static int run(BOOL restore) {
+static int updateMenu(BOOL restore) {
     NSString *path = [target stringByAppendingString:@".plist"];
-    NSString *dir = [path stringByDeletingLastPathComponent];
-    NSAlert *intro = [NSAlert new];
-    NSString *action = restore ? @"Restore Warnings" : @"Hide Warnings";
-    intro.messageText = restore ? @"Restore menu bar warnings?" : @"Hide menu bar warnings?";
-    intro.informativeText = [NSString stringWithFormat:
-        @"%@\n\nClick %@ to open the folder picker. Confirm Control Center’s Preferences folder "
-        @"to apply the change. You can cancel before saving.",
-        restore ? @"Bar Humbug will let macOS show the System & App Protection Override Live "
-                  @"Activity or white icon again when apps use that access."
-                : @"Bar Humbug will hide the System & App Protection Override Live Activity and "
-                  @"white icon. Apps keep their permissions. Reopen Bar Humbug to restore the warnings.",
-        action];
-    [intro addButtonWithTitle:[action stringByAppendingString:@"…"]];
-    [intro addButtonWithTitle:@"Cancel"];
-    if ([intro runModal] != NSAlertFirstButtonReturn)
-        return 1;
-
-    NSOpenPanel *panel = [NSOpenPanel openPanel];
-    panel.message = @"Select Control Center’s Preferences folder to update menu bar settings.";
-    panel.prompt = action;
-    panel.canChooseDirectories = YES;
-    panel.canChooseFiles = NO;
-    panel.canCreateDirectories = NO;
-    panel.directoryURL = [NSURL fileURLWithPath:dir isDirectory:YES];
-    if ([panel runModal] != NSModalResponseOK) {
-        return 1;
-    }
-    if (![panel.URL.path.stringByStandardizingPath isEqual:dir.stringByStandardizingPath]) {
-        return 9;
-    }
     NSData *raw = readPref();
     NSArray *a = decode(raw);
     NSDictionary *disk = [NSDictionary dictionaryWithContentsOfFile:path];
@@ -142,36 +112,148 @@ static int run(BOOL restore) {
         return 7;
     return 0;
 }
+
+// AppKit lays out the accessory above the actions. Keep its spacing but put it last.
+@interface CreditsAlert : NSAlert
+@end
+
+@implementation CreditsAlert
+- (void)layout {
+    [super layout];
+    NSView *content = self.window.contentView;
+    NSView *footer = self.accessoryView.superview;
+    NSView *buttons = self.buttons.lastObject.superview;
+    [content layoutSubtreeIfNeeded];
+    if (footer.superview != content || buttons.superview != content)
+        return;
+    for (NSLayoutConstraint *gap in content.constraints) {
+        if (gap.firstItem == buttons && gap.firstAttribute == NSLayoutAttributeTop &&
+            gap.secondItem == footer && gap.secondAttribute == NSLayoutAttributeBottom) {
+            gap.active = NO;
+            NSRect frame = footer.frame;
+            frame.origin.y = NSMinY(buttons.frame);
+            footer.frame = frame;
+            [buttons.bottomAnchor constraintEqualToAnchor:footer.topAnchor constant:-gap.constant].active = YES;
+            break;
+        }
+    }
+}
+@end
+
+@interface WarningPanel : NSObject <NSApplicationDelegate>
+@property(nonatomic, strong) NSAlert *intro;
+@property(nonatomic) BOOL hidden;
+@end
+
+@implementation WarningPanel
+- (void)refresh {
+    self.intro.messageText = self.hidden
+        ? @"I am as light as a feather, I am as happy as an angel, I am as merry as a schoolboy"
+        : @"Bar! Humbug!";
+    self.intro.informativeText = self.hidden
+        ? @"Click to re-enable the System & App Protection Override Live Activity in your menu bar.\n\n"
+          @"Clicking will open a folder picker, click “Restore Warnings” to show."
+        : @"Click to hide the System & App Protection Override Live Activity from your menu bar.\n\n"
+          @"Clicking will open a folder picker, click “Hide Warnings” to hide.";
+    NSButton *button = self.intro.buttons.firstObject;
+    button.title = self.hidden ? @"Restore Warnings…" : @"Hide Warnings…";
+    [self.intro layout];
+    button.target = self;
+    button.action = @selector(toggle:);
+}
+
+- (void)toggle:(id)sender {
+    NSString *dir = [target stringByDeletingLastPathComponent];
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.message = @"Select Control Center’s Preferences folder to update menu bar settings.";
+    panel.prompt = self.hidden ? @"Restore Warnings" : @"Hide Warnings";
+    panel.canChooseDirectories = YES;
+    panel.canChooseFiles = NO;
+    panel.canCreateDirectories = NO;
+    panel.directoryURL = [NSURL fileURLWithPath:dir isDirectory:YES];
+    if ([panel runModal] == NSModalResponseOK)
+        [self applyFolder:panel.URL];
+
+    // Let AppKit finish dismissing the picker before reclaiming keyboard focus.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [NSApp activate];
+        [self.intro.window makeKeyAndOrderFront:nil];
+        [self.intro.window makeFirstResponder:self.intro.buttons.firstObject];
+    });
+}
+
+- (void)applyFolder:(NSURL *)folder {
+    NSString *dir = [target stringByDeletingLastPathComponent];
+    BOOL correctFolder = [folder.path.stringByStandardizingPath isEqual:dir.stringByStandardizingPath];
+    int result = correctFolder ? updateMenu(self.hidden) : 9;
+    if (!result && !setVisibility(self.hidden))
+        result = 8;
+    if (!result) {
+        self.hidden = !self.hidden;
+        [self refresh];
+        return;
+    }
+
+    NSAlert *error = [NSAlert new];
+    error.messageText = @"Couldn’t finish updating preferences";
+    error.informativeText = [NSString stringWithFormat:@"Error %d. %@", result,
+        result == 8 ? @"The menu list was updated but a visibility setting failed."
+        : result == 7 ? @"Could not verify the menu list after writing."
+        : @"No settings were changed. Check the selected folder and try again."];
+    [error runModal];
+}
+
+- (NSView *)credits {
+    NSString *text = @"By Andy Appleton";
+    NSMutableAttributedString *line = [[NSMutableAttributedString alloc]
+        initWithString:text attributes:@{NSFontAttributeName: [NSFont systemFontOfSize:11],
+                                         NSForegroundColorAttributeName: NSColor.secondaryLabelColor}];
+    [line addAttribute:NSLinkAttributeName value:[NSURL URLWithString:@"https://x.com/appltn"]
+                 range:[text rangeOfString:@"Andy Appleton"]];
+    NSTextField *label = [NSTextField labelWithAttributedString:line];
+    label.allowsEditingTextAttributes = YES;
+    label.selectable = YES;
+    [label sizeToFit];
+    return label;
+}
+
+- (void)openProject:(id)sender {
+    [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/appleton/bar-humbug"]];
+}
+
+- (void)applicationDidFinishLaunching:(NSNotification *)notification {
+    self.hidden = warningsHidden();
+    self.intro = [CreditsAlert new];
+    self.intro.icon = [NSWorkspace.sharedWorkspace iconForFile:NSBundle.mainBundle.bundlePath];
+    self.intro.accessoryView = [self credits];
+    [self.intro addButtonWithTitle:@"Restore Warnings…"];
+    [self refresh];
+    // Keep the main alert nonmodal so AppKit leaves menu commands enabled.
+    [self.intro.window center];
+    [self.intro.window makeKeyAndOrderFront:nil];
+    [NSApp activate];
+}
+@end
+
 int main() {
     @autoreleasepool {
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
-        [NSApp finishLaunching];
-        [NSApp activate];
+        NSProcessInfo.processInfo.processName = @"Bar Humbug";
+        __attribute__((objc_precise_lifetime)) WarningPanel *panel = [WarningPanel new];
+        NSApp.delegate = panel;
+        NSMenu *menu = [NSMenu new];
+        NSMenu *appMenu = [[NSMenu alloc] initWithTitle:@"Bar Humbug"];
+        [menu addItemWithTitle:@"Bar Humbug" action:NULL keyEquivalent:@""].submenu = appMenu;
+        [appMenu addItemWithTitle:@"Open Project on GitHub" action:@selector(openProject:) keyEquivalent:@""].target = panel;
+        [appMenu addItem:NSMenuItem.separatorItem];
+        [appMenu addItemWithTitle:@"Quit Bar Humbug" action:@selector(terminate:) keyEquivalent:@"q"].target = NSApp;
+        NSApp.mainMenu = menu;
         target = [NSHomeDirectory()
             stringByAppendingPathComponent:@"Library/Group "
                                            @"Containers/group.com.apple.controlcenter/Library/"
                                            @"Preferences/group.com.apple.controlcenter"];
-        BOOL restore = warningsHidden();
-        int result = run(restore);
-        if (result == 1)
-            return 0;
-        if (!result && !setVisibility(restore))
-            result = 8;
-        NSAlert *alert = [NSAlert new];
-        alert.messageText = result ? @"Couldn’t finish updating preferences" : @"Preferences saved";
-        alert.informativeText =
-            result
-                ? [NSString stringWithFormat:
-                                @"Error %d. %@", result,
-                                result == 8
-                                    ? @"The menu list was updated but a visibility setting failed."
-                                : result == 7 ? @"Could not verify the menu list after writing."
-                                              : @"No settings were changed. Check folder access "
-                                                @"and the macOS version."]
-                : (restore ? @"macOS can show warnings again when apps use this access."
-                           : @"Reopen Bar Humbug to restore the warnings.");
-        [alert runModal];
-        return result;
+        [NSApp run];
+        return 0;
     }
 }

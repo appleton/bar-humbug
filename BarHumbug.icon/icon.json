@@ -1,0 +1,16 @@
+{
+  "fill" : { "solid" : "srgb:0.01000,0.18000,0.19000,1.00000" },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "Artwork.png",
+          "name" : "Artwork",
+          "glass" : false
+        }
+      ],
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    }
+  ],
+  "supported-platforms" : { "squares" : "shared" }
+}

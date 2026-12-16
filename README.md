@@ -1,6 +1,6 @@
 # Bar Humbug
 
-**[Download Bar Humbug for Apple silicon](https://github.com/appleton/bar-humbug/releases/download/v0.1.1/Bar-Humbug-0.1.1-arm64-notarized.zip)** · macOS 27.3 · Signed with Developer ID and notarized by Apple
+**[Download Bar Humbug for Apple silicon](https://github.com/appleton/bar-humbug/releases/download/v1.0/Bar-Humbug-1.0-arm64-notarized.zip)** · macOS 27.3 · Signed with Developer ID and notarized by Apple
 
 Hide the System & App Protection Override Live Activity and its fallback white menu bar icon on macOS 27.3. This removes the visual warning when apps use that access. App permissions stay unchanged.
 
@@ -14,9 +14,9 @@ Click **Hide Warnings…** to open the folder picker. Check that the folder belo
 ~/Library/Group Containers/group.com.apple.controlcenter/Library/Preferences/
 ```
 
-To bring the warnings back, reopen Bar Humbug and click **Restore Warnings…**. Confirm the same folder.
+After saving, the window stays open and the button switches to **Restore Warnings…**. Click it and confirm the same folder to bring the warnings back. Press **⌘Q** to quit.
 
-The app exits after saving. It needs no Full Disk Access or background service.
+Bar Humbug needs no Full Disk Access or background service.
 
 ## What changes
 
@@ -27,3 +27,5 @@ These preferences are undocumented and may change with macOS updates.
 ## Build from source
 
 With Xcode Command Line Tools installed, run `make run` from this directory.
+
+Edit `BarHumbug.icon` in Icon Composer. With Xcode selected, the build compiles the document using `actool`. With only Command Line Tools, it packages the single artwork layer as an ICNS file without Composer effects.
